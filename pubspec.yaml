@@ -1,0 +1,18 @@
+name: flutter_debug_dashboard
+description: A reusable Flutter debug dashboard for structured diagnostic data.
+version: 1.0.0
+repository: https://github.com/my_org/my_repo
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.2
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^5.0.0
