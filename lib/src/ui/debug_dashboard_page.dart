@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../debug_dashboard.dart';
 import '../debug_dashboard_controller.dart';
+import '../debug_dashboard_floating_overlay.dart';
+import '../debug_floating_metric.dart';
 import '../models/debug_module.dart';
 import 'debug_confirm.dart';
 import 'debug_formatters.dart';
@@ -12,12 +14,19 @@ import 'debug_module_page.dart';
 class DebugDashboardPage extends StatefulWidget {
   /// Creates a dashboard page.
   /// 创建 dashboard 页面。
-  DebugDashboardPage({super.key, DebugDashboardController? controller})
-    : controller = controller ?? DebugDashboard.instance;
+  DebugDashboardPage({
+    super.key,
+    DebugDashboardController? controller,
+    this.floatingMetrics = const <DebugFloatingMetric>[],
+  }) : controller = controller ?? DebugDashboard.instance;
 
   /// Controller used by this page.
   /// 该页面使用的控制器。
   final DebugDashboardController controller;
+
+  /// Metrics rendered in the floating window.
+  /// 悬浮窗展示的实时数据。
+  final List<DebugFloatingMetric> floatingMetrics;
 
   @override
   State<DebugDashboardPage> createState() => _DebugDashboardPageState();
@@ -27,6 +36,18 @@ class DebugDashboardPage extends StatefulWidget {
 /// 用于过滤和渲染模块列表的状态。
 class _DebugDashboardPageState extends State<DebugDashboardPage> {
   String _keyword = '';
+
+  @override
+  void didUpdateWidget(covariant DebugDashboardPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.floatingMetrics != widget.floatingMetrics &&
+        widget.floatingMetrics.isNotEmpty &&
+        DebugDashboardFloatingOverlayController.isShowing) {
+      DebugDashboardFloatingOverlayController.updateMetrics(
+        widget.floatingMetrics,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +61,34 @@ class _DebugDashboardPageState extends State<DebugDashboardPage> {
             appBar: AppBar(
               title: const Text('Debug Dashboard'),
               actions: <Widget>[
+                ValueListenableBuilder<bool>(
+                  valueListenable:
+                      DebugDashboardFloatingOverlayController.visibility,
+                  builder: (context, isVisible, _) {
+                    return IconButton(
+                      tooltip: isVisible
+                          ? 'Hide floating metrics'
+                          : 'Show floating metrics',
+                      onPressed: () {
+                        if (isVisible) {
+                          DebugDashboardFloatingOverlayController.hide();
+                        } else {
+                          DebugDashboardFloatingOverlayController.show(
+                            context,
+                            metrics: widget.floatingMetrics.isEmpty
+                                ? null
+                                : widget.floatingMetrics,
+                          );
+                        }
+                      },
+                      icon: Icon(
+                        isVisible
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                      ),
+                    );
+                  },
+                ),
                 IconButton(
                   tooltip: 'Clear all',
                   icon: const Icon(Icons.delete_outline),
